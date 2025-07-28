@@ -10,10 +10,10 @@ import { CiBuildIdGenerator } from './ci-build-id-generator.js';
  */
 async function run() {
   try {
-    // Get action inputs
-    const folder = core.getInput('cfn-directory') || 'cfn';
-    const ciBuildInput = core.getInput('ci-build');
-    const environment = core.getInput('environment');
+    // Get action inputs from environment variables (composite action)
+    const folder = process.env.INPUT_CFN_DIRECTORY || 'cfn';
+    const ciBuildInput = process.env.INPUT_CI_BUILD || 'false';
+    const environment = process.env.INPUT_ENVIRONMENT || '';
 
     // Validate and parse ci-build input
     const isCiBuild = parseBooleanInput(ciBuildInput);
@@ -48,23 +48,7 @@ async function run() {
       core.info('No environment-specific parameters found, using defaults only');
     }
 
-    // Merge parameters
-    core.info('Merging parameters...');
-    const mergedParams = parameterMerger.mergeParameters(defaultParams, envParams);
-    const formattedParams = parameterMerger.formatForCloudFormation(mergedParams);
-    core.info(`Generated ${formattedParams.length} CloudFormation parameters`);
-
-    // Generate stack name
-    core.info('Generating stack name...');
-    const stackName = await stackNameGenerator.generateStackName(
-      config.project,
-      config['stack-prefix'],
-      isCiBuild,
-      environment
-    );
-    core.info(`Generated stack name: ${stackName}`);
-
-    // Generate CI build ID
+    // Generate CI build ID first (needed for parameters)
     core.info('Generating CI build ID...');
     const ciBuildId = isCiBuild ? ciBuildIdGenerator.generateRandomId() : '';
     if (ciBuildId) {
@@ -73,11 +57,45 @@ async function run() {
       core.info('CI build ID not generated (not in CI build mode)');
     }
 
+    // Merge parameters
+    core.info('Merging parameters...');
+    const mergedParams = parameterMerger.mergeParameters(defaultParams, envParams);
+    
+    // Add CiBuildId parameter if this is a CI build (with dash prefix)
+    if (isCiBuild && ciBuildId) {
+      mergedParams.CiBuildId = `-${ciBuildId}`;
+      core.info(`Added CiBuildId parameter: -${ciBuildId}`);
+    }
+    
+    const formattedParams = parameterMerger.formatForCloudFormation(mergedParams);
+    core.info(`Generated ${formattedParams.length} CloudFormation parameters`);
+
+    // Generate stack name
+    core.info('Generating stack name...');
+    let stackName = await stackNameGenerator.generateStackName(
+      config.project,
+      config['stack-prefix'],
+      isCiBuild,
+      environment
+    );
+    
+    // Add CI build ID suffix to stack name if this is a CI build
+    if (isCiBuild && ciBuildId) {
+      stackName = `${stackName}-${ciBuildId}`;
+      
+      // Trim to maximum 128 characters if needed
+      if (stackName.length > 128) {
+        stackName = stackName.substring(0, 128);
+        core.info(`Stack name trimmed to 128 characters: ${stackName}`);
+      }
+    }
+    
+    core.info(`Generated stack name: ${stackName}`);
+
     // Set action outputs
     core.info('Setting action outputs...');
     core.setOutput('parameters', JSON.stringify(formattedParams));
     core.setOutput('stack-name', stackName);
-    core.setOutput('ci-build-id', ciBuildId);
 
     core.info('Action completed successfully!');
     
