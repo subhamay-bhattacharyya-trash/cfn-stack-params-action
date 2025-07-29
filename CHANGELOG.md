@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/subhamay-bhattacharyya-gha/cfn-stack-params-action/compare/v1.0.0...v1.1.0) (2025-07-29)
+
+
+### Features
+
+* generate semantic release tag ([40e9703](https://github.com/subhamay-bhattacharyya-gha/cfn-stack-params-action/commit/40e970396b71cc0b7ada9e69c11dff1851588311))
+
 # 1.0.0 (2025-07-29)
 
 
