@@ -1,3 +1,15 @@
+# [2.0.0](https://github.com/subhamay-bhattacharyya-gha/cfn-stack-params-action/compare/v1.1.0...v2.0.0) (2025-07-29)
+
+
+### Features
+
+* add comprehensive best practices and migration guide sections to README ([1a71965](https://github.com/subhamay-bhattacharyya-gha/cfn-stack-params-action/commit/1a71965b10c8be0bfe1aedfa4f5303f2f7930001))
+
+
+### BREAKING CHANGES
+
+* Enhanced documentation structure may require users to review updated guidelines
+
 # [1.1.0](https://github.com/subhamay-bhattacharyya-gha/cfn-stack-params-action/compare/v1.0.0...v1.1.0) (2025-07-29)
 
 
