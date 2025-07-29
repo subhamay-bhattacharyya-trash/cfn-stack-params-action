@@ -440,6 +440,44 @@ If you encounter issues not covered in the guides:
 3. Ensure your configuration follows the documented structure
 4. Test your JSON files with a JSON validator
 
+## Best Practices
+
+### Security Considerations
+
+When using this action in production environments:
+
+- **Parameter Encryption**: Store sensitive parameters in AWS Systems Manager Parameter Store or AWS Secrets Manager
+- **IAM Permissions**: Use least-privilege IAM roles for CloudFormation deployments
+- **Environment Isolation**: Keep environment-specific configurations in separate branches or repositories
+- **Secrets Management**: Never commit sensitive values to parameter files
+
+### Performance Optimization
+
+- **Parameter File Size**: Keep parameter files small and focused to reduce processing time
+- **CI Build Strategy**: Use `ci-build: true` for feature branches to enable parallel deployments
+- **Caching**: Consider caching CloudFormation configuration files in multi-step workflows
+
+### Monitoring and Logging
+
+- **Stack Drift Detection**: Regularly check for configuration drift between your parameter files and deployed stacks
+- **Deployment Tracking**: Use the generated `ci-build-id` for correlating logs across deployment steps
+- **Error Handling**: Implement proper error handling in your workflows to catch configuration issues early
+
+## Migration Guide
+
+### From v1.0.x to v1.1.x
+
+This action maintains backward compatibility. No changes required for existing workflows.
+
+### Upgrading from Custom Scripts
+
+If you're migrating from custom parameter processing scripts:
+
+1. **Create Configuration Structure**: Set up the required `cloudformation.json` and `params/` directory
+2. **Update Workflow**: Replace custom scripts with this action
+3. **Test Environment Mapping**: Verify environment parameter files are correctly named
+4. **Validate Outputs**: Ensure the generated parameters work with your CloudFormation deployment actions
+
 ## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
